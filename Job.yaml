@@ -1,3 +1,4 @@
+
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -7,20 +8,23 @@ metadata:
 spec:
   backoffLimit: 0
   template:
+    metadata:
+      labels:
+        app: refund
     spec:
       restartPolicy: Never
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
       containers:
-      - name: refund-application
-        image: refund:1.1
-        imagePullPolicy: IfNotPresent
-        args: ["200", "50", "10"]
-        resources:
-          limits:
-            memory: "64Mi"
-            cpu: "250m"
-          requests:
-            memory: "16Mi"
-            cpu: "50m"
+        - name: refund-application
+          image: refund:1.1
+          imagePullPolicy: IfNotPresent
+          args: ["200", "50", "10"]
+          resources:
+            limits:
+              memory: "64Mi"
+              cpu: "250m"
+            requests:
+              memory: "16Mi"
+              cpu: "50m"
