@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,13 +13,16 @@
       padding: 0 20px;
       color: #222;
     }
+
     h1 {
       font-size: 24px;
     }
+
     label {
       display: block;
       margin-top: 15px;
     }
+
     input {
       width: 100%;
       padding: 8px;
@@ -26,16 +30,19 @@
       font-size: 16px;
       box-sizing: border-box;
     }
+
     button {
       margin-top: 20px;
       padding: 10px 20px;
       font-size: 16px;
       cursor: pointer;
     }
+
     #result {
       margin-top: 25px;
       font-size: 20px;
     }
+
     .error {
       color: red;
     }
@@ -45,65 +52,67 @@
 <body>
 
   <h1>Refund Calculator: (P * R / 100) - F</h1>
-  <p>Calculates the refund amount using the original price (P), refund percentage (R), 
-    and fees (F) with the C program in our Docker image.</p>
 
-  <!-- The three inputs -->
-  <label>originalPrice
-    <input type="text" id="original price" value="200">
+  <p>
+    Calculates the refund amount using the original price (P),
+    refund percentage (R), and fees (F).
+  </p>
+
+  <label>Original Price
+    <input type="text" id="originalPrice" value="200">
   </label>
 
-  <label>refundPercentage
-    <input type="text" id="refund percentage" value="50">
+  <label>Refund Percentage
+    <input type="text" id="refundPercentage" value="50">
   </label>
 
-  <label>fees
+  <label>Fees
     <input type="text" id="fees" value="10">
   </label>
 
   <button onclick="calculate()">Calculate</button>
 
-  <!-- The answer will be written here -->
   <p id="result"></p>
 
   <script>
-    // Runs when the button is clicked
     function calculate() {
-      // 1. Read what the user typed
       var originalPrice = document.getElementById("originalPrice").value;
       var refundPercentage = document.getElementById("refundPercentage").value;
       var fees = document.getElementById("fees").value;
 
-      // 2. Ask our server to run the C program
-      var url = "/calculate?originalPrice=" + encodeURIComponent(originalPrice) +
-                "&refundPercentage=" + encodeURIComponent(refundPercentage)+
-                "&fees=" + encodeURIComponent(fees);
+      var url = "/calculate?originalPrice=" +
+        encodeURIComponent(originalPrice) +
+        "&refundPercentage=" +
+        encodeURIComponent(refundPercentage) +
+        "&fees=" +
+        encodeURIComponent(fees);
 
       fetch(url)
-        .then(function (response) { return response.json(); })
-        // {"ok": true, "output": "(200 * 50 / 100) - 10 = 90"}
-        .then(function (data) {
-          // data.ok gives true
-          // data.output gives "(200 * 50 / 100) - 10 = 90"
-
-          // connect to where we want to update the result
+        .then(function(response) {
+          return response.json();
+        })
+        .then(function(data) {
           var result = document.getElementById("result");
+
           result.className = data.ok ? "" : "error";
 
-          // If the C program reported an error, just show its message
           if (!data.ok) {
             result.textContent = data.output;
             return;
           }
+
           var answer = data.output.split("= ")[1];
 
-          // 3. Build:  (P * R / 100) - F = answer
-          // 3. Build: (P * R / 100) - F = Refund Amount
-          result.textContent = "";
-          result.append("Refund Amount: " + answer + " EUR");
-
+          result.textContent = "Refund Amount: " + answer + " EUR";
+        })
+        .catch(function(error) {
+          var result = document.getElementById("result");
+          result.className = "error";
+          result.textContent = "Could not connect to the server.";
+          console.error(error);
         });
     }
   </script>
+
 </body>
 </html>
