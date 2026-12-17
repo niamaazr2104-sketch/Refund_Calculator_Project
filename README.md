@@ -1,9 +1,7 @@
 # Refund Calculator Program:
-
 A simple Refund Calculator built with C that calculates the refund amount and remaining cost based on the original price, refund percentage, and additional fees.
 
 ## Project Overview:
-
 The application calculates how much money a customer receives back after applying a refund percentage and deducting fees.
 
 ### Calculation Formula:
