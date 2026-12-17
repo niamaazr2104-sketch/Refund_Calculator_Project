@@ -1,4 +1,4 @@
-FROM gcc:latest AS build
+FROM gcc:23.14 AS build
 
 WORKDIR /app
 
