@@ -27,7 +27,7 @@ check_fails() {
   fi
 }
 
-# Checking refund calculations.
+# Checking refund calculations
 
 check "200 50 10" "REFUND SUMMARY:
 Original Price: 200.00 EUR
@@ -57,25 +57,25 @@ Fees: 50.00 EUR
 Refund Amount: 0.00 EUR
 Remaining Cost: 100.00 EUR"
 
-# Test 1: The original price is not a valid number.
+# Test 1: The original price is not a valid number
 check_fails "abc 50 10"
 
-# Test 2: The refund percentage is not a valid number.
+# Test 2: The refund percentage is not a valid number
 check_fails "200 abc 10"
 
-# Test 3: The fees are not a valid number.
+# Test 3: The fees are not a valid number
 check_fails "200 50 abc"
 
-# Test 4: The original price cannot be negative.
+# Test 4: The original price cannot be negative
 check_fails "-100 50 10"
 
-# Test 5: The refund percentage cannot be negative.
+# Test 5: The refund percentage cannot be negative
 check_fails "200 -50 10"
 
-# Test 6: The fees cannot be negative.
+# Test 6: The fees cannot be negative
 check_fails "200 50 -10"
 
-# Test 7: The refund percentage cannot be greater than 100%.
+# Test 7: The refund percentage cannot be greater than 100%
 check_fails "200 150 10"
 
 if [ "$FAILED" -eq 0 ]; then
