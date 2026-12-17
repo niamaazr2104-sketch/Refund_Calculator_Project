@@ -84,7 +84,7 @@ jobs:
         run: |
           kubectl apply -f CronJob.yaml
           # Confirms the CronJob exists. It doesn't wait for it to fire
-          kubectl get cronjob expo-cron
+          kubectl get cronjob refund-cron
 
   publish:
     needs: [build-and-test, kubernetes-test]
