@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
     // Calculating remaining cost
     remainingCost = originalPrice - refundAmount;
 
-    // Displaying results
+    // Results:
     printf("REFUND SUMMARY:\n");
     printf("Original Price: %.2f EUR\n", originalPrice);
     printf("Refund Percentage: %.2f%%\n", refundPercentage);
