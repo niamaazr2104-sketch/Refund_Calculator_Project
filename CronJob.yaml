@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: refund-cron
+  labels:
+    app: expo
+spec:
+  schedule: "*/10 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: refund-application
+            image: refund:1.1
+            imagePullPolicy: IfNotPresent
+            # Arguments passed to /refund: original price 200, refund percentage 50, fees 10
+            # Expected output: (200 * 50 / 100) - 10 = 90.00 
+            args: ["200", "50", "10"]
