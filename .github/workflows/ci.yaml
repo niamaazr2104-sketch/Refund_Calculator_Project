@@ -60,7 +60,7 @@ jobs:
           name: build-output
 
       - name: Start minikube
-        uses: medyagh/setup-minikube@latest
+        uses: medyagh/setup-minikube@latest 
 
       - name: Load image into minikube
         run: |
