@@ -13,7 +13,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 65534
       containers:
-      - name: expo-application
+      - name: refund-application
         image: refund:1.1
         imagePullPolicy: IfNotPresent
         args: ["200", "50", "10"]
