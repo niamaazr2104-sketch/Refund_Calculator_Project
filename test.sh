@@ -7,7 +7,16 @@ FAILED=0
 
 check() {
   out=$(docker run --rm "$IMAGE" $1 2>/dev/null)
-check_fails}
+
+  if [ "$out" = "$2" ]; then
+    echo "PASS: $1"
+  else
+    echo "FAIL: $1"
+    echo "Got: $out"
+    echo "Expected: $2"
+    FAILED=1
+  fi
+}
 
 check_fails() {
   if docker run --rm "$IMAGE" $1 >/dev/null 2>&1; then
@@ -17,7 +26,9 @@ check_fails() {
     echo "PASS: '$1' rejected"
   fi
 }
-# Checking refund. 
+
+# Checking refund calculations.
+
 check "200 50 10" "REFUND SUMMARY:
 Original Price: 200.00 EUR
 Refund Percentage: 50.00%
