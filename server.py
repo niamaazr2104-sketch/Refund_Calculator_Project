@@ -1,14 +1,10 @@
 import json
-import os
-import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
 
-IMAGE = "refund:1.1"  
 PORT = 8000
-
-HOST = "localhost"
+HOST = "0.0.0.0"
 
 stats = {"ok_count": 0, "error_count": 0, "seconds_total": 0.0}
 
@@ -20,45 +16,87 @@ class Handler(BaseHTTPRequestHandler):
 
         if url.path == "/":
             self.show_page()
-        elif url.path == "/calculate":
-            self.calculate(parse_qs(url.query))
+        elif url.path in ("/calculate", "/refund"):
+            self.calculate(parse_qs(url.query), url.path)
         elif url.path == "/metrics":
             self.show_metrics()
         else:
             self.send_error(404)
 
-    def show_page(self):
-        with open("index.html", "rb") as f:
-            page = f.read()
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html")
-        self.end_headers()
-        self.wfile.write(page)
-
-    # Run: docker run --rm expo:1.0 <base> <exponent>
-    def calculate(self, query):
-        original_price = query.get("original_price", [""])[0]
-        refund_percentage = query.get("refund_percentage", [""])[0]
-        fees = query.get("fees", [""])[0]
-
-        start = time.time()
-        run = subprocess.run(
-            ["docker", "run", "--rm", IMAGE, original_price, refund_percentage, fees],
-            capture_output=True, text=True, timeout=20
-        )
-        stats["seconds_total"] += time.time() - start
-
-        if run.returncode == 0:
-            stats["ok_count"] += 1
-            answer = {"ok": True, "output": run.stdout.strip()}
-        else:
-            stats["error_count"] += 1
-            answer = {"ok": False, "output": run.stderr.strip() or "Something went wrong."}
-
+    def send_json(self, answer):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(json.dumps(answer).encode())
 
-print("Open http://localhost:%d in your browser (Ctrl+C to stop)" % PORT)
+    def show_page(self):
+        try:
+            with open("index.html", "rb") as f:
+                page = f.read()
+
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(page)
+        except FileNotFoundError:
+            self.send_error(404, "index.html not found")
+
+    def calculate(self, query, path):
+        start = time.time()
+
+        try:
+            price = float(
+                query.get("originalPrice",
+                query.get("original_price",
+                query.get("price", [""])))[0]
+            )
+
+            percentage = float(
+                query.get("refundPercentage",
+                query.get("refund_percentage",
+                query.get("percentage", [""])))[0]
+            )
+
+            fees = float(query.get("fees", [""])[0])
+
+            if price < 0 or fees < 0 or not 0 <= percentage <= 100:
+                raise ValueError("Invalid input")
+
+            if not all(map(lambda x: x < float("inf"), [price, percentage, fees])):
+                raise ValueError("Invalid input")
+
+            gross_refund = price * percentage / 100
+            refund = max(0, gross_refund - fees)
+
+            if path == "/calculate":
+                output = (
+                    f"({price:g} * {percentage:g} / 100) - {fees:g} = {refund:g}"
+                )
+            else:
+                output = f"Refund Amount: {refund:.2f} EUR"
+
+            stats["ok_count"] += 1
+            answer = {"ok": True, "output": output}
+
+        except (ValueError, TypeError, IndexError):
+            stats["error_count"] += 1
+            answer = {"ok": False, "output": "Invalid input"}
+
+        stats["seconds_total"] += time.time() - start
+        self.send_json(answer)
+
+    def show_metrics(self):
+        data = (
+            f"refund_ok_count {stats['ok_count']}\n"
+            f"refund_error_count {stats['error_count']}\n"
+            f"refund_seconds_total {stats['seconds_total']}\n"
+        )
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.end_headers()
+        self.wfile.write(data.encode())
+
+
+print(f"Open http://localhost:{PORT} in your browser (Ctrl+C to stop)")
 HTTPServer((HOST, PORT), Handler).serve_forever()
