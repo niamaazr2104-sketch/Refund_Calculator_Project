@@ -1,4 +1,8 @@
+# Linker output
 *.exe
+
+# Object files
 *.o
+
+# xecutables
 *.out
-build/
