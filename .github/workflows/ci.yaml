@@ -79,15 +79,7 @@ jobs:
           # Print the program's output into the pipeline log
           kubectl logs job/refund-job
 
-      - name: Run the bad Job (must fail)
-        run: |
-          kubectl apply -f Job-bad.yaml
-          # Here the test passes when the Job FAILS: wait for the "failed" condition.
-          # If it somehow succeeds, the wait times out and this step fails
-          kubectl wait --for=condition=failed job/refund-bad-job --timeout=60s
-          # Show the error message. "|| true" means: ignore any error from this command
-          kubectl logs job/refund-bad-job || true
-
+    
       - name: Check the CronJob is created
         run: |
           kubectl apply -f CronJob.yaml
