@@ -38,7 +38,7 @@ Refund Amount: 90
 - Missing input values.
 
 ## Main Definitions:
-Docker: open-source platform that provides a way to build, ship, and run applications in isolated environments called containers.
-Image: a snapshot of the computer program and everything it needs to run embedded in it. 
-Kubernetes: open-source container orchestration system for automating software deployment, scaling, and management.
-Kubectl: A tool for sending instructions to the cluster.
+*Docker: open-source platform that provides a way to build, ship, and run applications in isolated environments called containers.
+*Image: a snapshot of the computer program and everything it needs to run embedded in it. 
+*Kubernetes: open-source container orchestration system for automating software deployment, scaling, and management.
+*Kubectl: A tool for sending instructions to the cluster.
