@@ -61,7 +61,14 @@ jobs:
 
       - name: Start minikube
         uses: medyagh/setup-minikube@latest 
-
+      
+      - name: Check Job YAML
+        run: |
+         pwd
+         ls -la
+          cat Job.yaml
+         kubectl apply --dry-run=client -f Job.yaml
+         
       - name: Load image into minikube
         run: |
           # Put the image back into this VM's Docker from the .tar file
