@@ -14,4 +14,6 @@ LABEL version="${VERSION}"
 
 COPY --from=build /app/refund /refund
 
+USER 65534:65534
+
 ENTRYPOINT ["/refund"]
