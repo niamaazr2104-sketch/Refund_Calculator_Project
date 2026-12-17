@@ -1,0 +1,36 @@
+name: CI Website
+
+on:
+  push:
+    branches: [main, broken]
+  pull_request:
+
+jobs:
+  website-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t refund:1.1 .
+
+      - name: Start the server and run the website tests
+        run: |
+          # Make "| tee" keep the exit code of test-web.sh
+          set -o pipefail
+          # Start the website in the background (the & does that)
+          python3 server.py &
+          # Wait up to 10 seconds until the server answers
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            curl -s http://localhost:8000 > /dev/null && break
+            sleep 1
+          done
+          # Run the website tests and save the output
+          sh test-web.sh | tee test-web-results.txt
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-test-results
+          path: test-web-results.txt
